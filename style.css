@@ -1,0 +1,117 @@
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#060610;
+  width:100vw;height:100vh;
+  overflow:hidden;
+  font-family:'Press Start 2P',monospace;
+  user-select:none;
+}
+canvas{
+  position:absolute;
+  top:0;left:0;
+  border:3px solid #00e5cc;
+  box-shadow:0 0 40px #00e5cc55,0 0 80px #00e5cc22,inset 0 0 30px rgba(0,229,204,0.03);
+  image-rendering:pixelated;
+  transform-origin:top left;
+}
+#hint{color:#1e4a44;font-size:9px;letter-spacing:2px;position:fixed;bottom:6px;left:50%;transform:translateX(-50%);white-space:nowrap;}
+
+/* ── Mobile Controls ── */
+#mobile-controls {
+  display: none;
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  z-index: 10;
+}
+.ctrl-row {
+  display: flex;
+  gap: 12px;
+}
+#mobile-controls button {
+  background: rgba(0, 229, 204, 0.12);
+  border: 2px solid #00e5cc;
+  color: #00e5cc;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  padding: 14px 20px;
+  border-radius: 8px;
+  box-shadow: 0 0 12px #00e5cc44;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  touch-action: none;
+  transition: background 0.1s;
+  min-width: 80px;
+}
+#mobile-controls button:active {
+  background: rgba(0, 229, 204, 0.35);
+  box-shadow: 0 0 20px #00e5cc88;
+}
+
+/* Show controls only on touchscreen devices, hide keyboard hint */
+@media (pointer: coarse) {
+  #mobile-controls { display: flex; }
+  #hint { display: none; }
+}
+
+/* ── Mobile Name Input Overlay ── */
+#name-input-overlay {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px 28px;
+  background: rgba(4,4,15,0.96);
+  border-top: 2px solid #fbbf24;
+  box-shadow: 0 -8px 40px rgba(251,191,36,0.2);
+  z-index: 20;
+}
+#name-input-overlay.visible {
+  display: flex;
+}
+#hidden-name-input {
+  width: 100%;
+  max-width: 340px;
+  background: #111130;
+  border: 2px solid #00e5cc;
+  color: #ffffff;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 16px;           /* 16px prevents iOS auto-zoom */
+  letter-spacing: 3px;
+  text-align: center;
+  padding: 14px 12px;
+  border-radius: 6px;
+  outline: none;
+  box-shadow: 0 0 14px #00e5cc55;
+  caret-color: #00e5cc;
+}
+#hidden-name-input::placeholder {
+  color: #2a3a4a;
+  letter-spacing: 2px;
+}
+#name-confirm-btn {
+  width: 100%;
+  max-width: 340px;
+  background: rgba(251,191,36,0.15);
+  border: 2px solid #fbbf24;
+  color: #fbbf24;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  padding: 14px;
+  border-radius: 6px;
+  box-shadow: 0 0 14px #fbbf2444;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+#name-confirm-btn:active {
+  background: rgba(251,191,36,0.4);
+}

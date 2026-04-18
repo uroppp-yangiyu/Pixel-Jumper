@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Jumper</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" width="800" height="500"></canvas>
+<div id="hint">ARROWS/WASD · SPACE JUMP · SHIFT DASH · P PAUSE</div>
+
+<div id="mobile-controls">
+  <div class="ctrl-row">
+    <button id="btn-left">◀</button>
+    <button id="btn-right">▶</button>
+  </div>
+  <div class="ctrl-row">
+    <button id="btn-jump">⬆ JUMP</button>
+    <button id="btn-dash">⚡ DASH</button>
+  </div>
+</div>
+
+<!-- Mobile name-entry overlay (shown only during high-score name input) -->
+<div id="name-input-overlay">
+  <input id="hidden-name-input"
+    type="text" maxlength="10"
+    autocomplete="off" autocorrect="off"
+    autocapitalize="characters" spellcheck="false"
+    placeholder="YOUR NAME">
+  <button id="name-confirm-btn">✔ CONFIRM</button>
+</div>
+
+<script src="game.js"></script>
+<script>
+// ── MOBILE GAME CONTROLS ──────────────────────────
+(function () {
+  const ONESHOT = new Set(['Space', 'ShiftLeft']);
+  const map = {
+    'btn-left':  ['ArrowLeft',  'ArrowLeft'],
+    'btn-right': ['ArrowRight', 'ArrowRight'],
+    'btn-jump':  ['Space',      ' '],
+    'btn-dash':  ['ShiftLeft',  'Shift'],
+  };
+
+  function dispatchKey(type, code, key) {
+    document.dispatchEvent(new KeyboardEvent(type, { code, key, bubbles: true }));
+  }
+
+  Object.entries(map).forEach(([id, [code, key]]) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+
+    function press() {
+      dispatchKey('keydown', code, key);
+      if (ONESHOT.has(code)) {
+        setTimeout(() => dispatchKey('keyup', code, key), 80);
+      }
+    }
+    function release() {
+      if (!ONESHOT.has(code)) dispatchKey('keyup', code, key);
+    }
+
+    btn.addEventListener('touchstart',  press,   { passive: true });
+    btn.addEventListener('touchend',    release, { passive: true });
+    btn.addEventListener('touchcancel', release, { passive: true });
+    btn.addEventListener('mousedown',  press);
+    btn.addEventListener('mouseup',    release);
+    btn.addEventListener('mouseleave', release);
+  });
+})();
+
+// ── MOBILE NAME INPUT ─────────────────────────────
+(function () {
+  const overlay    = document.getElementById('name-input-overlay');
+  const inputEl    = document.getElementById('hidden-name-input');
+  const confirmBtn = document.getElementById('name-confirm-btn');
+
+  const isTouchDevice = () => window.matchMedia('(pointer: coarse)').matches;
+
+  // Poll game state every 100 ms — show overlay on nameinput screen
+  setInterval(() => {
+    if (typeof gs === 'undefined') return;
+    if (gs === 'nameinput' && isTouchDevice()) {
+      overlay.classList.add('visible');
+      if (inputEl.value !== nameInput) inputEl.value = nameInput;
+    } else {
+      overlay.classList.remove('visible');
+      if (document.activeElement === inputEl) inputEl.blur();
+    }
+  }, 100);
+
+  // Sync typed characters directly into the game's nameInput global
+  inputEl.addEventListener('input', () => {
+    const clean = inputEl.value.replace(/[^a-zA-Z0-9 ]/g, '').toUpperCase().slice(0, 10);
+    inputEl.value = clean;
+    nameInput = clean;           // nameInput is a global in game.js (plain script)
+  });
+
+  // Enter key on hardware keyboard → confirm
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); submitIfValid(); }
+  });
+
+  // Big tap-friendly confirm button
+  confirmBtn.addEventListener('click', submitIfValid);
+  confirmBtn.addEventListener('touchend', (e) => { e.preventDefault(); submitIfValid(); });
+
+  function submitIfValid() {
+    if (typeof gs === 'undefined' || gs !== 'nameinput') return;
+    if (nameInput.trim().length === 0) return;
+    document.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Enter', code: 'Enter', bubbles: true
+    }));
+    inputEl.blur();
+  }
+})();
+</script>
+</body>
+</html>
